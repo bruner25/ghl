@@ -160,4 +160,496 @@
       height: 64vmin; 
       width: 48vmin;
       transform-style: preserve-3d;
-      animation: spin
+      animation: spin 12s infinite linear; 
+      animation-play-state: paused; 
+      margin-bottom: 90px;
+    }
+
+    .tree__light {
+      transform-style: preserve-3d;
+      position: absolute;
+      height: 2vmin;
+      width: 2vmin;
+      border-radius: 50%;
+      left: 50%;
+      bottom: calc(var(--y, 0) * 1%);
+      transform: translate(-50%, 50%) 
+                 rotateY(calc(var(--rotate, 0) * 1deg)) 
+                 translate3d(0, 0, calc(var(--radius, 0) * 1vmin));
+      background: var(--color-leaf);
+      box-shadow: 0 0 1vmin var(--color-glow); 
+      animation: flash calc(var(--speed) * 1s) calc(var(--delay) * 1s) infinite both,
+                 appear 1s calc(var(--appear) * 0.02s) both;
+      animation-play-state: paused;
+    }
+
+    .tree.active, 
+    .tree.active .tree__light {
+      animation-play-state: running;
+    }    
+
+    .tree__light:nth-child(5n+1) { --light-color: var(--color-red); }
+    .tree__light:nth-child(5n+2) { --light-color: var(--color-gold); }
+    .tree__light:nth-child(5n+3) { --light-color: var(--color-blue); }
+    .tree__light:nth-child(5n+4) { --light-color: var(--color-purple); }
+    
+    .tree__star {
+      stroke-width: 5vmin;
+      stroke: #ffffd0;
+      filter: drop-shadow(0 0 2vmin #fff) 
+              drop-shadow(0 0 4vmin #ffcc00) 
+              drop-shadow(0 0 6vmin #ff9900);
+      height: 9vmin; 
+      width: 9vmin;
+      overflow: visible !important;
+      bottom: 100%;
+      left: 50%;
+      transform: translate(-50%, 0);
+      position: absolute;
+      stroke-dasharray: 1000 1000;
+      fill: none;
+      animation: stroke 2s ease-out forwards;
+      z-index: 50;
+    }
+
+    @keyframes spin { to { transform: rotateY(360deg); } }
+    @keyframes appear { from { opacity: 0; transform: translate(-50%, 50%) scale(0); } }
+    @keyframes stroke { from { stroke-dashoffset: -1000; } }
+    @keyframes flash {
+      0%, 100% {
+        background: var(--color-leaf);
+        box-shadow: 0 0 0.5vmin var(--color-glow);
+        transform: translate(-50%, 50%) rotateY(calc(var(--rotate, 0) * 1deg)) translate3d(0, 0, calc(var(--radius, 0) * 1vmin)) scale(1);
+      }
+      50% {
+        background: var(--light-color, var(--color-leaf));
+        box-shadow: 0 0 2.5vmin var(--light-color, var(--color-glow));
+        transform: translate(-50%, 50%) rotateY(calc(var(--rotate, 0) * 1deg)) translate3d(0, 0, calc(var(--radius, 0) * 1vmin)) scale(1.3);
+      }
+    }
+
+    /* --- CONTENEDOR Y BOTÓN FIJO SIN SALTO LATERAL --- */
+    .invite-btn-wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 16%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 160;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.5s ease-in;
+    }
+
+    .invite-btn-wrapper.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .open-invite-btn {
+      background: linear-gradient(45deg, #c0392b, #e74c3c);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 14px 30px;
+      border: 3px solid #ffcc00;
+      border-radius: 50px;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 204, 0, 0.7), 0 6px 15px rgba(0,0,0,0.6);
+      animation: pulseBtn 2s infinite;
+      touch-action: manipulation;
+    }
+
+    .open-invite-btn:active {
+      filter: brightness(1.15);
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 15px rgba(255, 204, 0, 0.6); }
+      50% { box-shadow: 0 0 30px rgba(255, 204, 0, 1), 0 0 10px #fff; }
+    }
+
+    /* --- 3. MODAL DE LA TARJETA DE INVITACIÓN --- */
+    #invitation-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 250;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s;
+      overflow-y: auto;
+    }
+
+    #invitation-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .card {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--crema);
+      border-radius: 24px;
+      max-width: 460px;
+      width: 100%;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      border: 4px solid var(--dorado-card);
+      position: relative;
+      color: var(--texto);
+      transform: scale(0.9);
+      transition: transform 0.35s ease;
+      margin: auto;
+    }
+
+    #invitation-modal.show .card {
+      transform: scale(1);
+    }
+
+    .close-card-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: #eee;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .badge {
+      background-color: var(--rojo-navidad);
+      color: #fff;
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .card h2 {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--rojo-navidad);
+      font-size: 1.7rem;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .guest-box {
+      background-color: #fff;
+      border: 2px dashed var(--verde-pino);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .guest-label {
+      font-size: 0.78rem;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .kid-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      color: var(--verde-pino);
+      margin: 4px 0 6px 0;
+    }
+
+    .parent-name {
+      font-size: 0.92rem;
+      color: var(--texto);
+      font-weight: 700;
+    }
+
+    .highlights {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      margin: 14px 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .highlight-item {
+      background: #fef9e7;
+      border: 1px solid #f9e79f;
+      border-radius: 12px;
+      padding: 8px 4px;
+      flex: 1;
+    }
+
+    .highlight-item span {
+      display: block;
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+
+    .details {
+      background-color: #eafaf1;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .details strong {
+      color: var(--verde-pino);
+    }
+
+    .btn-back-tree {
+      background-color: var(--verde-pino);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .footer {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #7f8c8d;
+    }
+
+    @media (max-width: 600px) {
+      .christmas-title { font-size: 3rem; top: 4%; }
+      .tree { height: 52vmin; width: 40vmin; margin-bottom: 130px; }
+      .invite-btn-wrapper { bottom: 18%; }
+      .open-invite-btn { font-size: 1.05rem; padding: 13px 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUDIO DE TU ARCHIVO -->
+  <audio id="bg-music" loop>
+    <source src="https://www.bellduscompany.com/nicol/ChristmasSpirit.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- 1. PANTALLA DE INICIO -->
+  <div id="welcome-screen">
+    <div class="start-icon">🎁</div>
+    <div class="start-text">Toca para Abrir tu Invitación...</div>
+  </div>
+
+  <!-- 2. ESCENA DEL ÁRBOL 3D -->
+  <div id="main-scene">
+    <div class="bg-layer"></div>
+    <div class="overlay-layer"></div>
+    
+    <h1 class="christmas-title">Feliz Navidad 2026</h1>
+
+    <div class="tree" id="tree-container">
+      <svg class="tree__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 113.32 108.44" style="--delay: 50">
+        <path d="M90.19 104.33L57.12 87.38 24.4 105l5.91-36.69L3.44 42.65l36.72-5.72 16.1-33.5L73.06 36.6l36.83 4.97-26.35 26.21z" fill="none" stroke-width="6.88" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- NIEVE Y BOTÓN FUERA DEL CONTENEDOR 3D -->
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="invite-btn-wrapper" id="inviteBtnWrapper">
+    <button type="button" class="open-invite-btn" id="openInviteBtn">✉️ Abrir Invitación</button>
+  </div>
+
+  <!-- 3. TARJETA DE INVITACIÓN (POPUP) -->
+  <div id="invitation-modal">
+    <div class="card">
+      <button type="button" class="close-card-btn" id="closeCardBtn" title="Volver al árbol">✕</button>
+      <div class="badge">GHL Hotel Lago Titicaca</div>
+      <h2>🎄 ¡Gran Fiesta Navideña Infantil! 🎅</h2>
+      <p style="font-size: 0.92rem;">¡La magia de la Navidad llega para nuestros pequeños de la familia GHL!</p>
+
+      <div class="guest-box">
+        <div class="guest-label">Invitado Especial</div>
+        <div class="kid-name" id="nombreHijo">Hijo Flores</div>
+        <div class="parent-name">Hijos de: <span id="nombrePapa">Manuel Flores</span></div>
+      </div>
+
+      <div class="highlights">
+        <div class="highlight-item"><span>👨‍🍳</span>Decora tu Galleta</div>
+        <div class="highlight-item"><span>🤡</span>Show Infantil</div>
+        <div class="highlight-item"><span>🎁</span>Sorpresas y Regalos</div>
+      </div>
+
+      <div class="details">
+        <p>📅 <strong>Fecha:</strong> 18/12/2026 - Isla Esteves</p>
+        <p>⏰ <strong>Hora de inicio:</strong> 4:30 p.m. (Show desde las 5:00 p.m.)</p>
+        <p>📍 <strong>Lugar:</strong> GHL Hotel Lago Titicaca - Isla Esteves</p>
+      </div>
+
+      <button type="button" class="btn-back-tree" id="backTreeBtn">🎄 Ver Árbol de Navidad</button>
+
+      <br><br>
+      <div class="logos-header">
+        <img src="https://res.cloudinary.com/logicaghl/image/upload/v1688152661/GHLLAGOTITICACA_color_8d48040768.png" alt="GHL Hotel Lago Titicaca" class="logo-ghl">
+      </div>
+      <div class="footer">
+        Con cariño, Talento Humano - GHL Lago Titicaca
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* --- 1. LEER NOMBRES DESDE LA URL (?papa=...&hijo=...) --- */
+    const params = new URLSearchParams(window.location.search);
+    const papa = params.get('papa');
+    const hijo = params.get('hijo');
+
+    if (hijo) {
+      document.getElementById('nombreHijo').textContent = decodeURIComponent(hijo);
+    }
+    if (papa) {
+      document.getElementById('nombrePapa').textContent = decodeURIComponent(papa);
+    }
+
+    /* --- 2. GENERACIÓN DEL ÁRBOL 3D --- */
+    const treeContainer = document.querySelector('#tree-container');
+    const totalLights = 120; 
+    const loops = 7;         
+    const maxRadius = 30;    
+
+    for (let i = 0; i < totalLights; i++) {
+      const div = document.createElement('div');
+      div.classList.add('tree__light');
+      
+      const progress = i / totalLights;
+      const y = progress * 98; 
+      const radius = maxRadius * (1 - progress);
+      const rotate = i * (360 * loops / totalLights);
+      const speed = 2 + Math.random() * 3;
+      const delay = -(Math.random() * 10);
+      
+      div.style.setProperty('--appear', i);
+      div.style.setProperty('--y', y);
+      div.style.setProperty('--rotate', rotate);
+      div.style.setProperty('--radius', radius);
+      div.style.setProperty('--speed', speed);
+      div.style.setProperty('--delay', delay);
+      
+      treeContainer.appendChild(div);
+    }
+
+    /* --- 3. SISTEMA DE NIEVE --- */
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const particleCount = 200;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    class Snowflake {
+      constructor() { this.reset(); this.y = Math.random() * height; }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = -10;
+        this.z = Math.random() * 0.8 + 0.2; 
+        this.size = Math.random() * 2 + 1;
+        this.speedY = Math.random() * 1.5 + 0.5;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.opacity = Math.random() * 0.5 + 0.3;
+      }
+      update() {
+        this.y += this.speedY * this.z;
+        this.x += this.speedX + Math.sin(this.y * 0.01) * 0.2;
+        if (this.y > height) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * this.z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initSnow() {
+      resize();
+      for (let i = 0; i < particleCount; i++) particles.push(new Snowflake());
+      loopSnow();
+    }
+    function loopSnow() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(loopSnow);
+    }
+    window.addEventListener('resize', resize);
+    initSnow();
+
+    /* --- 4. LÓGICA DE INICIO, AUDIO Y APERTURA DE INVITACIÓN --- */
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const mainScene = document.getElementById('main-scene');
+    const bgMusic = document.getElementById('bg-music');
+    const tree = document.querySelector('.tree');
+    
+    const inviteBtnWrapper = document.getElementById('inviteBtnWrapper');
+    const openInviteBtn = document.getElementById('openInviteBtn');
+    const invitationModal = document.getElementById('invitation-modal');
+    const closeCardBtn = document.getElementById('closeCardBtn');
+    const backTreeBtn = document.getElementById('backTreeBtn');
+
+    welcomeScreen.addEventListener('click', () => {
+      bgMusic.volume = 0.7;
+      bgMusic.play().catch(e => console.log("Audio esperando interacción", e));
+
+      welcomeScreen.style.opacity = '0';
+      welcomeScreen.style.visibility = 'hidden';
+      mainScene.style.opacity = '1';
+      inviteBtnWrapper.classList.add('visible');
+      tree.classList.add('active');
+    });
+
+    function abrirInvitacion(e) {
+      if (e) e.preventDefault();
+      invitationModal.classList.add('show');
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        zIndex: 300,
+        colors: ['#c0392b', '#1e8449', '#f1c40f', '#ffffff']
+      });
+    }
+
+    function cerrarInvitacion() {
+      invitationModal.classList.remove('show');
+    }
+
+    openInviteBtn.addEventListener('click', abrirInvitacion);
+    closeCardBtn.addEventListener('click', cerrarInvitacion);
+    backTreeBtn.addEventListener('click', cerrarInvitacion);
+
+    invitationModal.addEventListener('click', (e) => {
+      if (e.target === invitationModal) cerrarInvitacion();
+    });
+  </script>
+</body>
+</html>
